@@ -14,7 +14,7 @@ CI pipelines and container images.
 Convert a folder of fonts to WOFF2 with the prebuilt image:
 
 ```bash
-docker run --rm -v "$PWD:/data" ghcr.io/gheop/woffify:v0.2.7 -o /data/out /data/fonts
+docker run --rm -v "$PWD:/data" ghcr.io/gheop/woffify:v0.2.8 -o /data/out /data/fonts
 ```
 
 The `.woff2` files are written next to `/data/out`. Every WOFF, TTF, OTF and
@@ -27,10 +27,10 @@ EOT file in the input folder is converted.
 Pull the static image from the container registry:
 
 ```bash
-docker pull ghcr.io/gheop/woffify:v0.2.7
+docker pull ghcr.io/gheop/woffify:v0.2.8
 ```
 
-The image is also on GitLab at `registry.gitlab.com/gheop/woffify:v0.2.7`.
+The image is also on GitLab at `registry.gitlab.com/gheop/woffify:v0.2.8`.
 
 ### Build the image from source
 
@@ -236,6 +236,10 @@ Brotli, all under permissive MIT or MIT-style licenses.
 
 ## Release history
 
+### v0.2.8 — Brotli 1.2.1 (2026-10-25)
+
+- Brotli updated to 1.2.1, which fixes CVE-2026-111497 in the Brotli decoder. woffify links only the encoder and was not exposed; the update keeps version-based scanners and audits clean. Output is byte-identical
+
 ### v0.2.7 — Visible crash reports (2026-09-25)
 
 - The release binary no longer silences stderr: if woffify ever crashes, the Go runtime or C error report now reaches the caller instead of an empty stderr. Normal runs stay silent and error messages are unchanged
@@ -299,6 +303,7 @@ Brotli, all under permissive MIT or MIT-style licenses.
 
 | Version | Date       | Changes                                                              |
 |---------|------------|----------------------------------------------------------------------|
+| 1.0.6   | 2026-10-25 | Add v0.2.8 to release history, update image tags to v0.2.8       |
 | 1.0.5   | 2026-09-25 | Add v0.2.7 to release history, update image tags to v0.2.7       |
 | 1.0.4   | 2026-09-25 | Add v0.2.6 to release history, update image tags to v0.2.6       |
 | 1.0.3   | 2026-09-25 | Add v0.2.5 to release history, update image tags to v0.2.5       |
