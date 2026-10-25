@@ -8,8 +8,8 @@ RUN apk add --no-cache build-base git meson ninja cmake
 
 # Static brotli, pinned to a release + verified SHA. Built from source at -O2:
 # the Alpine package encodes 5-6% slower at quality 11 for identical bytes.
-ARG BROTLI_TAG=v1.2.0
-ARG BROTLI_SHA=028fb5a23661f123017c060daa546b55cf4bde29
+ARG BROTLI_TAG=v1.2.1
+ARG BROTLI_SHA=db24a98aed38a16de78cc05ca15cdd8dc2a0d92d
 RUN git clone --depth 1 --branch "$BROTLI_TAG" https://github.com/google/brotli /brotli \
     && test "$(git -C /brotli rev-parse HEAD)" = "$BROTLI_SHA" \
     && cmake -S /brotli -B /brotli/build -DCMAKE_BUILD_TYPE=None -DCMAKE_C_FLAGS=-O2 \
