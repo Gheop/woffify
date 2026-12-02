@@ -4,7 +4,7 @@ stages:
 
 test:
   stage: test
-  image: golang:1.26-bookworm@sha256:9fdc884aacc3bec89b20ffc69f4bb369c78210e3e4f600387b5128b12c199f81
+  image: golang:1.26-bookworm@sha256:ea47ee45f1284d60f9cc09cb2c3bb4f508c256b640bd8bb30342ff13d1adcb52
   variables:
     WOFF2_TAG: v1.0.2
     WOFF2_SHA: 1bccf208bca986e53a647dfe4811322adb06ecf8
