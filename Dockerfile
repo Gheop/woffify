@@ -20,8 +20,12 @@ RUN git clone --depth 1 --branch "$BROTLI_TAG" https://github.com/google/brotli 
 # Minimal static HarfBuzz (subset API only), pinned to a release + verified SHA.
 ARG HB_TAG=14.5.0
 ARG HB_SHA=863d3f7787c6df18d20e4535c5906bf3eb803bd5
-RUN git clone --depth 1 --branch "$HB_TAG" https://github.com/harfbuzz/harfbuzz /hb \
-    && test "$(git -C /hb rev-parse HEAD)" = "$HB_SHA"
+# HarfBuzz tags are annotated: `git clone --branch` on one warns "is not a
+# commit", so fetch the tag and check out the commit it points to.
+RUN git init -q /hb \
+    && git -C /hb fetch -q --depth 1 https://github.com/harfbuzz/harfbuzz tag "$HB_TAG" \
+    && test "$(git -C /hb rev-parse "$HB_TAG^{commit}")" = "$HB_SHA" \
+    && git -C /hb checkout -q "$HB_SHA"
 WORKDIR /hb
 RUN meson setup build --default-library=static --buildtype=release \
       -Dfreetype=disabled -Dglib=disabled -Dgobject=disabled -Dicu=disabled \
