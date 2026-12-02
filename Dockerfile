@@ -3,7 +3,7 @@
 # HarfBuzz is built minimal (subset only, no freetype/glib/graphite/icu), and
 # woff2 and brotli are built as static archives.
 # Everything is linked into one static binary with no runtime dependencies.
-FROM golang:1.26-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS build
+FROM golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
 RUN apk add --no-cache build-base git meson ninja cmake
 
 # Static brotli, pinned to a release + verified SHA. Built from source at -O2:
