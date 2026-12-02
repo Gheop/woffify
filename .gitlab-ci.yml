@@ -9,8 +9,13 @@ test:
     WOFF2_TAG: v1.0.2
     WOFF2_SHA: 1bccf208bca986e53a647dfe4811322adb06ecf8
   script:
+    # The setup steps are folded in collapsed sections, so the job page opens on
+    # vet, test and build.
+    - printf '\033[0Ksection_start:%s:deps[collapsed=true]\r\033[0KInstall C dependencies\n' "$(date +%s)"
     - apt-get update
     - apt-get install -y libharfbuzz-dev libbrotli-dev pkg-config g++ git
+    - printf '\033[0Ksection_end:%s:deps\r\033[0K\n' "$(date +%s)"
+    - printf '\033[0Ksection_start:%s:woff2[collapsed=true]\r\033[0KBuild the woff2 encoder\n' "$(date +%s)"
     # Debian/Ubuntu ship no woff2 -dev package; build the encoder from a pinned source.
     - git clone --depth 1 --branch "$WOFF2_TAG" https://github.com/google/woff2 /tmp/woff2
     - test "$(git -C /tmp/woff2 rev-parse HEAD)" = "$WOFF2_SHA"
@@ -24,6 +29,7 @@ test:
     - ar rcs /usr/lib/libwoff2enc.a *.o
     - cp -r include/woff2 /usr/include/
     - printf 'Name:\x20woff2enc\nDescription:\x20woff2\x20encoder\nVersion:\x201.0.2\nLibs:\x20-lwoff2enc\x20-lbrotlienc\x20-lbrotlicommon\nCflags:\n' > /usr/lib/pkgconfig/libwoff2enc.pc
+    - printf '\033[0Ksection_end:%s:woff2\r\033[0K\n' "$(date +%s)"
     - cd "$CI_PROJECT_DIR"
     - go vet ./...
     - go test ./...
