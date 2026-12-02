@@ -78,6 +78,11 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # A release pushes main and the tag on the same commit. Building them one
+    # after the other lets the second reuse the first one's layer cache.
+    concurrency:
+      group: image-${{ github.sha }}
+      cancel-in-progress: false
     permissions:
       contents: read
       packages: write   # push to ghcr.io
