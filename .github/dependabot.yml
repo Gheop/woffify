@@ -1,0 +1,16 @@
+version: 2
+updates:
+  # Base images in the Dockerfile are pinned by digest; this keeps the Go
+  # toolchain that builds the released binary current.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+  # Actions are pinned by SHA with the tag in a comment; Dependabot updates both.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
