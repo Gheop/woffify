@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"testing"
@@ -117,5 +118,22 @@ func TestRunOutputCollision(t *testing.T) {
 		if filepath.Ext(e.Name()) == ".tmp" {
 			t.Errorf("leftover temp file: %s", e.Name())
 		}
+	}
+}
+
+// panicReader panics on its first read, standing in for a panic anywhere in
+// the pipe-mode pipeline.
+type panicReader struct{}
+
+func (panicReader) Read([]byte) (int, error) { panic("boom") }
+
+func TestConvertStreamRecoversPanic(t *testing.T) {
+	var out bytes.Buffer
+	err := convertStream(panicReader{}, &out, subsetOptions{})
+	if err == nil || err.Error() != "panic: boom" {
+		t.Fatalf("want the panic as an error, got %v", err)
+	}
+	if out.Len() != 0 {
+		t.Errorf("stdout must stay empty after a panic, got %d bytes", out.Len())
 	}
 }

@@ -251,8 +251,15 @@ var errCollection = errors.New("font collections (.ttc) are not supported; extra
 const maxStreamBytes = 512 << 20 // 512 MiB
 
 // convertStream reads a font from r, transforms it and writes WOFF2 to w. This
-// backs the `woffify -` pipe mode (no temp files).
-func convertStream(r io.Reader, w io.Writer, opts subsetOptions) error {
+// backs the `woffify -` pipe mode (no temp files). Like safeConvert, it turns a
+// Go panic into an error, so a hostile font exits 1 with a message instead of a
+// stack trace.
+func convertStream(r io.Reader, w io.Writer, opts subsetOptions) (err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			err = fmt.Errorf("panic: %v", p)
+		}
+	}()
 	data, err := io.ReadAll(io.LimitReader(r, maxStreamBytes+1))
 	if err != nil {
 		return err
