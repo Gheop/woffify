@@ -198,8 +198,14 @@ go test ./...
 ```
 
 Debian and Ubuntu do not package the woff2 encoder headers (`libwoff2-dev` does
-not exist). Build the woff2 encoder from source, as the CI does. See
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) for the exact recipe.
+not exist). Build it from the pinned source with the script the image and the CI
+use, then point pkg-config at it:
+
+```bash
+apt install libharfbuzz-dev libbrotli-dev pkg-config g++ git
+scripts/build-woff2.sh ~/woff2-build -fPIC
+PKG_CONFIG_PATH=~/woff2-build/lib/pkgconfig go build -o woffify .
+```
 
 ## Contributing
 

@@ -50,11 +50,11 @@ five Nits per review. `gofmt` is not run in CI: a formatting diff is a Nit.
   static-only code is compiled but not tested.
 - The Dockerfile copies `*.go *.cc *.h` only: a source file of another
   type is missing from the image.
-- The woff2 recipe (tag, SHA, sources, `g++` flags, patch) is repeated in
-  `Dockerfile`, `.github/workflows/ci.yml` and `.gitlab-ci.yml`; all three
-  change together. A flag change also updates the `ci.yml` cache key,
-  which hardcodes `-O2-cstdint`. A patch in `patches/` carries one
-  upstream fix and leaves valid fonts byte-identical.
+- The woff2 recipe (tag, SHA, sources, `g++` flags, patch) lives only in
+  `scripts/build-woff2.sh`, run by the `Dockerfile` and both CIs; the CIs
+  add `-fPIC`, the static image does not. The `ci.yml` cache key hashes
+  the script and the patches. A patch in `patches/` carries one upstream
+  fix and leaves valid fonts byte-identical.
 - C dependencies are pinned by tag and verified SHA, the Dockerfile and
   GitLab test images by digest, actions by SHA with a tag comment.
   Dependabot skips `.gitlab-ci.yml`: a Go bump in the Dockerfile needs

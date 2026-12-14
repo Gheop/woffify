@@ -5,9 +5,6 @@ stages:
 test:
   stage: test
   image: golang:1.27-bookworm@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34
-  variables:
-    WOFF2_TAG: v1.0.2
-    WOFF2_SHA: 1bccf208bca986e53a647dfe4811322adb06ecf8
   script:
     # The setup steps are folded in collapsed sections, so the job page opens on
     # vet, test and build.
@@ -16,21 +13,8 @@ test:
     - apt-get install -y libharfbuzz-dev libbrotli-dev pkg-config g++ git
     - printf '\033[0Ksection_end:%s:deps\r\033[0K\n' "$(date +%s)"
     - printf '\033[0Ksection_start:%s:woff2[collapsed=true]\r\033[0KBuild the woff2 encoder\n' "$(date +%s)"
-    # Debian/Ubuntu ship no woff2 -dev package; build the encoder from a pinned source.
-    - git clone --depth 1 --branch "$WOFF2_TAG" https://github.com/google/woff2 /tmp/woff2
-    - test "$(git -C /tmp/woff2 rev-parse HEAD)" = "$WOFF2_SHA"
-    - git -C /tmp/woff2 apply "$CI_PROJECT_DIR/patches/woff2-monotonic-endpts.patch"
-    - cd /tmp/woff2
-    - >
-      g++ -O2 -std=c++11 -include cstdint -fPIC -Iinclude -c
-      src/woff2_enc.cc src/font.cc src/glyph.cc src/normalize.cc
-      src/transform.cc src/table_tags.cc src/variable_length.cc
-      src/woff2_common.cc src/woff2_out.cc
-    - ar rcs /usr/lib/libwoff2enc.a *.o
-    - cp -r include/woff2 /usr/include/
-    - printf 'Name:\x20woff2enc\nDescription:\x20woff2\x20encoder\nVersion:\x201.0.2\nLibs:\x20-lwoff2enc\x20-lbrotlienc\x20-lbrotlicommon\nCflags:\n' > /usr/lib/pkgconfig/libwoff2enc.pc
+    - scripts/build-woff2.sh /usr -fPIC
     - printf '\033[0Ksection_end:%s:woff2\r\033[0K\n' "$(date +%s)"
-    - cd "$CI_PROJECT_DIR"
     - go vet ./...
     - go test ./...
     - go build -o woffify .
