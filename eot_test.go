@@ -3,7 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
-	"os"
+	"errors"
 	"testing"
 )
 
@@ -20,33 +20,22 @@ func makeEOT(sfnt []byte, flags uint32) []byte {
 }
 
 func TestDecodeEOT(t *testing.T) {
-	woff, err := os.ReadFile("testdata/DejaVuSerif.woff")
-	if err != nil {
-		t.Fatal(err)
+	sfnt := fixtureSFNT(t)
+	if got, err := toSFNT(makeEOT(sfnt, 0)); err != nil || !bytes.Equal(got, sfnt) {
+		t.Errorf("the SFNT extracted from an EOT does not match the original: %v", err)
 	}
-	sfnt, err := decodeWOFF(woff)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	eot := makeEOT(sfnt, 0)
-	if !isEOT(eot) {
-		t.Fatal("isEOT should be true for a synthetic EOT")
-	}
-	got, err := decodeEOT(eot)
-	if err != nil {
-		t.Fatalf("decodeEOT: %v", err)
-	}
-	if !bytes.Equal(got, sfnt) {
-		t.Error("extracted SFNT does not match the original")
-	}
-
 	// Compressed EOT (MicroType Express) must be rejected with an error.
 	if _, err := decodeEOT(makeEOT(sfnt, eotCompressed)); err == nil {
 		t.Error("compressed EOT should be rejected")
 	}
-	// A plain TTF must not be mistaken for an EOT.
 	if isEOT(sfnt) {
 		t.Error("a TTF should not look like EOT")
+	}
+	// WOFF2 has no collection format.
+	ttc := append([]byte("ttcf"), make([]byte, 60)...)
+	for name, data := range map[string][]byte{"bare": ttc, "in EOT": makeEOT(ttc, 0)} {
+		if _, err := toSFNT(data); !errors.Is(err, errCollection) {
+			t.Errorf("%s font collection: want errCollection, got %v", name, err)
+		}
 	}
 }
