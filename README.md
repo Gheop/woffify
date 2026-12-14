@@ -14,7 +14,7 @@ CI pipelines and container images.
 Convert a folder of fonts to WOFF2 with the prebuilt image:
 
 ```bash
-docker run --rm -v "$PWD:/data" ghcr.io/gheop/woffify:v0.2.8 -o /data/out /data/fonts
+docker run --rm -v "$PWD:/data" ghcr.io/gheop/woffify:v0.2.9 -o /data/out /data/fonts
 ```
 
 The `.woff2` files are written next to `/data/out`. Every WOFF, TTF, OTF and
@@ -27,10 +27,10 @@ EOT file in the input folder is converted.
 Pull the static image from the container registry:
 
 ```bash
-docker pull ghcr.io/gheop/woffify:v0.2.8
+docker pull ghcr.io/gheop/woffify:v0.2.9
 ```
 
-The image is also on GitLab at `registry.gitlab.com/gheop/woffify:v0.2.8`.
+The image is also on GitLab at `registry.gitlab.com/gheop/woffify:v0.2.9`.
 
 ### Build the image from source
 
@@ -241,6 +241,14 @@ MIT, see [LICENSE](LICENSE). The static binary links HarfBuzz, google/woff2 and
 Brotli, all under permissive MIT or MIT-style licenses.
 
 ## Release history
+
+### v0.2.9 — Crash-safe encoding (2026-12-14)
+
+- A C++ exception in the woff2 encoder (memory exhausted on a huge or crafted font) now fails that font with an error instead of aborting the whole process
+- Pipe mode (`woffify -`) reports an internal panic as an error with exit code 1, like batch mode, instead of a stack trace
+- The release binary is built with Go 1.27
+- Internal cleanup: about 16% less code, with byte-identical output and an unchanged command line
+- The woff2 encoder is built by one script, `scripts/build-woff2.sh`, shared by the image and the CI; it also covers local builds on Debian and Ubuntu
 
 ### v0.2.8 — Brotli 1.2.1 (2026-10-25)
 
