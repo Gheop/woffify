@@ -5,11 +5,8 @@ import (
 	"fmt"
 )
 
-// eotMagic is the EOT magic number, stored little-endian at offset 34.
-const eotMagic = 0x504C
-
-// EOT header flags (a subset of the TTEMBED_* constants).
 const (
+	eotMagic      = 0x504C     // stored little-endian at offset 34
 	eotCompressed = 0x00000004 // TTEMBED_TTCOMPRESSED: MicroType Express
 	eotXOR        = 0x10000000 // TTEMBED_XORENCRYPTDATA
 )
@@ -18,10 +15,7 @@ const (
 // no leading magic, so we key off the magic number at offset 34 plus a known
 // header version.
 func isEOT(data []byte) bool {
-	if len(data) < 36 {
-		return false
-	}
-	if binary.LittleEndian.Uint16(data[34:]) != eotMagic {
+	if len(data) < 36 || binary.LittleEndian.Uint16(data[34:]) != eotMagic {
 		return false
 	}
 	switch binary.LittleEndian.Uint32(data[8:]) { // Version
@@ -52,23 +46,13 @@ func decodeEOT(data []byte) ([]byte, error) {
 		return nil, fmt.Errorf("EOT font data size out of range")
 	}
 	sfnt := data[len(data)-int(fontDataSize):]
-	if !looksLikeSFNT(sfnt) {
-		return nil, fmt.Errorf("EOT payload is not a valid SFNT font")
+	if len(sfnt) >= 4 {
+		switch binary.BigEndian.Uint32(sfnt) {
+		case ttcfSignature:
+			return nil, errCollection
+		case 0x00010000, 0x4F54544F, 0x74727565: // 1.0, OTTO, "true"
+			return sfnt, nil
+		}
 	}
-	if binary.BigEndian.Uint32(sfnt) == ttcfSignature {
-		return nil, errCollection
-	}
-	return sfnt, nil
-}
-
-// looksLikeSFNT checks the 4-byte SFNT version tag at the start of b.
-func looksLikeSFNT(b []byte) bool {
-	if len(b) < 4 {
-		return false
-	}
-	switch binary.BigEndian.Uint32(b) {
-	case 0x00010000, 0x4F54544F, 0x74727565, 0x74746366: // 1.0, OTTO, "true", "ttcf"
-		return true
-	}
-	return false
+	return nil, fmt.Errorf("EOT payload is not a valid SFNT font")
 }
